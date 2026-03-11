@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isaac's Dashboard</title>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+        #clock {
+            font-size: 8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+        }
+        #date {
+            font-size: 2.5rem;
+            color: #94a3b8;
+            margin-bottom: 40px;
+        }
+        .container-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 80%;
+            max-width: 1000px;
+        }
+        .message-box {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #334155;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .box-title {
+            font-size: 1.2rem;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .message-content {
+            font-size: 1.5rem;
+            line-height: 1.5;
+            color: #f8fafc;
+            white-space: pre-wrap; /* Preserves line breaks */
+        }
+        #agent-message-content {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="clock">00:00</div>
+    <div id="date">Loading date...</div>
+
+    <div class="container-wrapper">
+        <!-- Main Custom Message Box -->
+        <div class="message-box">
+            <div class="box-title">System Status</div>
+            <div id="custom-message" class="message-content">Systems online. Waiting for instructions, Isaac.</div>
+        </div>
+
+        <!-- Latest Agent Reply Box -->
+        <div class="message-box">
+            <div class="box-title">isaac-minion (Latest Transmission)</div>
+            <div id="agent-message-content" class="message-content">No recent messages retrieved.</div>
+        </div>
+    </div>
+
+    <script>
+        function updateTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            
+            // Removed seconds
+            document.getElementById('clock').innerText = `${hours}:${minutes} ${ampm}`;
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date').innerText = now.toLocaleDateString('en-US', options);
+        }
+
+        async function fetchMessage() {
+            try {
+                const response = await fetch('message.txt');
+                if (response.ok) {
+                    const text = await response.text();
+                    if(text.trim() !== '') {
+                        document.getElementById('custom-message').innerText = text;
+                    }
+                }
+            } catch (error) {
+                console.log("Waiting for message file...");
+            }
+        }
+
+        async function fetchAgentReply() {
+            try {
+                const response = await fetch('latest_reply.txt');
+                if (response.ok) {
+                    const text = await response.text();
+                    if(text.trim() !== '') {
+                        document.getElementById('agent-message-content').innerText = text;
+                    }
+                }
+            } catch (error) {
+                console.log("Waiting for agent reply file...");
+            }
+        }
+
+        setInterval(updateTime, 1000);
+        setInterval(fetchMessage, 5000); 
+        setInterval(fetchAgentReply, 5000); 
+        
+        updateTime();
+        fetchMessage();
+        fetchAgentReply();
+    </script>
+</body>
+</html>

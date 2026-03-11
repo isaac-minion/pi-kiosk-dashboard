@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Exec=/home/isaac/dashboard/start_dashboard.sh
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=15
+Name=Dashboard
+Comment=Starts the local server and opens dashboard safely
